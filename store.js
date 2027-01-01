@@ -40,7 +40,7 @@ function shelf(){
 }
 function tracking(i){
  const order=state[page][i],steps=[page==='projects'?'Accepted':'Confirmed','Shipped','Delivered'],stage=steps.indexOf(order.status)
- pop('Track delivery · LB'+order.id,`<div class="stack"><div class="trade"><small>DEMO SHIPMENT</small><h2>${['Preparing your order','On the way','Delivered'][stage]}</h2><p>${esc(order.name)}</p></div><div class="timeline">${steps.map((s,j)=>`<div class="${stage>=j?'done':''}">${icon(['package','truck','circle-check'][j])}<div><b>${s}</b><small>${stage>=j?['Order received by LightBazaar','Dispatched from Mumbai','Handed to recipient'][j]:'Pending'}</small></div></div>`).join('')}</div>${lines(order.items)}<small>Sample tracking updates when Operations advances this order.</small></div>`)
+ pop('Track delivery · LB'+order.id,`<div class="stack"><div class="trade"><small>DEMO SHIPMENT</small><h2>${['Preparing your order','On the way','Delivered'][stage]}</h2><p>${esc(order.name)}</p></div><div class="timeline">${steps.map((s,j)=>`<div style="--index:${j}" class="${stage>=j?'done':''} ${stage===j?'current':''}">${icon(['package','truck','circle-check'][j])}<div><b>${s}</b><small>${stage>=j?['Order received by LightBazaar','Dispatched from Mumbai','Handed to recipient'][j]:'Pending'}</small></div></div>`).join('')}</div>${lines(order.items)}<small>Sample tracking updates when Operations advances this order.</small></div>`)
 }
 function again(i){for(const [k,v] of Object.entries(state[page][i].items))bag()[k]=(bag()[k]||0)+v;render();cart()}
 function orderTools(x,i){

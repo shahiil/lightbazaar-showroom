@@ -37,11 +37,11 @@ const save=()=>localStorage.setItem('LB-demo2',JSON.stringify(state))
 const bag=()=>state.bags[role],saved=()=>state.saved[role]
 const total=b=>Object.entries(b).reduce((s,[i,q])=>s+products[i][1]*q,0)
 function notice(msg){clearTimeout(timer);toast.textContent=msg;timer=setTimeout(()=>toast.textContent='',3000)}
-function paint(){lucide.createIcons();save()}
+function paint(){styleChoices();lucide.createIcons();save()}
 function pop(title,body){
  modal.innerHTML=`<div class="row between"><h3>${title}</h3>${btn(icon('x'),'modal.close()','circle','Close')}</div>${body}`
  if(!modal.open)modal.showModal()
- modal.scrollTop=0;paint()
+ modal.scrollTop=0;paint();if(!reduced.matches)modal.querySelector('.stack')?.animate([{opacity:.4,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:190})
 }
 modal.onclick=e=>{if(e.target===modal && (e.clientX<modal.getBoundingClientRect().left||e.clientX>modal.getBoundingClientRect().right))modal.close()}
 function go(p='home',f=-1,q=''){modal.close();room="";budget=0;page=p;filter=f;query=q;sort=0;render();scrollTo(0,0)}
@@ -57,7 +57,7 @@ function header(){
  ${btn(`<svg viewBox="0 0 40 40">${Array.from({length:16},(_,i)=>`<path d="M20 2V${i%2?8:12}" transform="rotate(${i*22.5} 20 20)" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>`).join('')}</svg><span>Light<b>Bazaar</b></span>`,`change(${role})`,'logo')}
  ${shop?`${btn(icon('map-pin')+`<span><small>Deliver to</small>${state.pin==='400001'?'Mumbai ':''}${state.pin}</span>`,'locationForm()','pin')}
  <form onsubmit="event.preventDefault();go('list',-1,this.q.value.trim())">${icon('search')}<input name="q" aria-label="Search lights" placeholder="Search for lights, brands and more" value="${esc(query)}"></form>
- <div class="actions">${btn(icon('heart'),`go('saved')`,'','Wishlist')}${btn(icon(role?'clipboard-list':'shopping-cart')+`<small>${Object.values(bag()).reduce((a,b)=>a+b,0)}</small>`,'cart()','cart',role?'Project list':'Cart')}</div>`:'<div class="grow"></div>'}
+ <div class="actions">${themeControl()}${btn(icon('heart'),`go('saved')`,'','Wishlist')}${btn(icon(role?'clipboard-list':'shopping-cart')+`<small>${Object.values(bag()).reduce((a,b)=>a+b,0)}</small>`,'cart()','cart',role?'Project list':'Cart')}</div>`:'<div class="grow"></div>'+themeControl()}
  ${btn(`<div class="avatar">${icon(icons[role])}</div><span><small>Switch view</small>${roles[role]}</span>${icon('chevron-down')}`,'account()','role','Switch view · '+roles[role])}</div>
  <div class="nav"><nav>${shop?btn(icon('layout-grid')+'All categories',`go('list')`)+
  [['Home Décor',0],['LED Lights',1],['Smart Lighting',2],['Outdoor',3],['Commercial',4],['Festive',5]].map(([n,i])=>btn(n,`go('list',${i})`,filter===i?'active':'')).join('')+
@@ -76,7 +76,7 @@ function home(){
  heading('Bestsellers',all)+cards([7,10,6,8])+`<div class="trade row between wrap" style="margin-top:42px"><div><h2>Planning a room makeover?</h2><p>Get a lighting plan from a design expert, from ₹499.</p></div>${btn('Book consultation','book()','primary')}</div>`+heading('LB Collection',btn('Explore LB '+icon('arrow-right'),`go('list',-1,'LB Collection')`,'link'))+cards([0,3,5,9])+shelf()
 }
 function cards(ids){
- return ids.length?`<div class="grid">${ids.map(i=>`<article class="product">${btn(pic(i)+`<small>${brand(i)} · ${cats[products[i][2]]}</small>${products[i][0]}<span class="price">${money(products[i][1])}</span>`,`detail(${i})`,'tile')}${btn(icon('heart'),`heart(${i})`,'circle '+(saved().includes(i)?'active':''),'Save '+products[i][0])}${btn(icon('plus'),`add(${i},${role?10:1})`,'quick','Quick add '+products[i][0])}</article>`).join('')}</div>`:`<div class="empty">No lights here yet.${btn('Browse all lighting',`go('list')`,'secondary')}</div>`
+ return ids.length?`<div class="grid">${ids.map(i=>`<article class="product">${btn(pic(i)+`<small>${brand(i)} · ${cats[products[i][2]]}</small>${products[i][0]}<span class="price">${money(products[i][1])}</span>`,`detail(${i})`,'tile')}${btn(icon('heart'),`heart(${i})`,'circle '+(saved().includes(i)?'active':''),'Save '+products[i][0])}${btn(icon('plus'),`add(${i},${role?10:1},this.parentElement.querySelector(\u0027.pic\u0027))`,'quick','Quick add '+products[i][0])}</article>`).join('')}</div>`:`<div class="empty">No lights here yet.${btn('Browse all lighting',`go('list')`,'secondary')}</div>`
 }
 function heart(i){let s=saved();if(s.includes(i))s.splice(s.indexOf(i),1);else s.push(i);render()}
 function list(){
@@ -86,9 +86,9 @@ function list(){
 }
 function detail(i){
  let [name,price,c,spec,temp]=products[i]
- pop(cats[c],`<div class="stack">${pic(i,'large')}<small>${brand(i)}</small><h2>${name}</h2><h3>${money(price)}</h3><p>${spec}<br>${temp}<br>Free standard delivery · Sample product</p><form class="row wrap" onsubmit="event.preventDefault();add(${i},+this.qty.value)"><input aria-label="Quantity" style="width:85px" name="qty" type="number" min="1" max="9999" required value="${role?10:1}"><button class="primary grow">${role?'Add to project':'Add to cart'} ${icon('plus')}</button></form>${btn('Ask a lighting expert','book()','link')}</div>`)
+ pop(cats[c],`<div class="stack">${pic(i,'large')}<small>${brand(i)}</small><h2>${name}</h2><h3>${money(price)}</h3><p>${spec}<br>${temp}<br>Free standard delivery · Sample product</p><form class="row wrap" onsubmit="event.preventDefault();add(${i},+this.qty.value,modal.querySelector(\u0027.large\u0027))"><input aria-label="Quantity" style="width:85px" name="qty" type="number" min="1" max="9999" required value="${role?10:1}"><button class="primary grow">${role?'Add to project':'Add to cart'} ${icon('plus')}</button></form>${btn('Ask a lighting expert','book()','link')}</div>`)
 }
-function add(i,q){bag()[i]=(bag()[i]||0)+q;if(!bag()[i])delete bag()[i];render();cart()}
+function add(i,q,source){animateAddition(i,q,source)}
 function lines(b,edit=false){return Object.entries(b).map(([i,q])=>`<div class="item">${pic(+i)}<div class="grow"><b>${products[i][0]}</b><p>${q} × ${money(products[i][1])}</p></div>${edit?`<div class="step">${btn(icon(q===1?'trash-2':'minus'),`add(${i},-1)`,'','Decrease')}<b>${q}</b>${btn(icon('plus'),`add(${i},1)`,'','Increase')}</div>`:`<b>${money(q*products[i][1])}</b>`}</div>`).join('')}
 function cart(){
  pop(role?'Project list':'Your cart',total(bag())?`<div class="stack">${lines(bag(),true)}<h3 class="row between">${role?'List price':'Subtotal'} <span>${money(total(bag()))}</span></h3>${btn(role?'Request bulk pricing':'Checkout','checkout()','primary')}${btn('Continue shopping',`go('list')`,'link')}</div>`:`<div class="empty">Your ${role?'project list':'cart'} is empty.${btn('Browse lights',`go('list')`,'primary')}</div>`)
@@ -103,7 +103,7 @@ function checkout(){
 function submitBag(f){
  let key=role?'projects':'orders'
  state[key].unshift({items:bag(),name:role?f.project.value+' · '+f.business.value+' · '+f.city.value:f.buyer.value+' · '+f.address.value,status:role?'Requested':'Confirmed',id:state[key].length+1001})
- state.bags[role]={};go(key);notice(role?'Quote requested':'Demo order placed')
+ state.bags[role]={};go(key);celebration(role?'Quote requested':'Order confirmed', (role?'Project':'Demo order')+' #'+state[key][0].id+(role?' · Awaiting pricing':' · Track your delivery below'))
 }
 function advisor(){
  pop('AI Lighting Advisor',`<form class="stack" onsubmit="event.preventDefault();recommend(this)"><p>Find a starting point for your space. This preview uses preset recommendations.</p>${select('room','Which space?',['Living room','Bedroom','Kitchen','Office','Balcony'])}${input('area','Floor area (sq ft)',180,'type="number" min="10" max="5000"')}${select('mood','Preferred atmosphere',['Warm and cosy','Bright and focused','Colourful and dynamic'])}<button class="primary">See my lighting plan ${icon('sparkles')}</button></form>`)
@@ -130,7 +130,7 @@ function quote(i){
  pop('Prepare project quote',`<form class="stack" onsubmit="event.preventDefault();sendQuote(${i},+this.price.value)"><p>${esc(p.name)}<br>List price · ${money(total(p.items))}</p>${input('price','Total offer (₹)',Math.round(total(p.items)*.9),'type="number" min="1" max="999999999"')}<button class="primary">Send demo quote</button></form>`)
 }
 function sendQuote(i,price){Object.assign(state.projects[i],{price,status:'Quoted'});modal.close();render()}
-function update(i,status){state[page][i].status=status;render()}
+function update(i,status){state[page][i].status=status;render();notice('Updated · '+status)}
 function dashboard(){
  let trade=page==='projects',design=page==='sessions',staff=role>=2
  let title=trade?(staff?'Project quotes':'My projects'):design?'Design consultations':staff?'Retail orders':'My orders'
